@@ -1,3 +1,19 @@
-__pycache__/
-*.pyc
+--- Security ---
+
+NEVER upload environment variables to GitHub!
+
 .env
+
+--- Python Cache ---
+
+Ignore compiled Python files (takes up unnecessary space)
+
+pycache/
+*.pyc
+
+--- Virtual Environments ---
+
+If you ever create a virtual environment, ignore these folders
+
+venv/
+env/
