@@ -17,3 +17,9 @@ If you ever create a virtual environment, ignore these folders
 
 venv/
 env/
+
+--- IDEs and Editors ---
+
+Ignore personal VS Code settings
+
+.vscode/
