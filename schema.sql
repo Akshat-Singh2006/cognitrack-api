@@ -30,6 +30,10 @@ CREATE TABLE Decks (
 -- 3. CARDS TABLE
 -- Stores the actual study material. we don't put a user_id here.
 -- We know who owns the card by checking which deck it belongs to!
+
+-- (Added this so we can easily overwrite the old table)
+DROP TABLE IF EXISTS Cards; 
+
 CREATE TABLE Cards (
     id SERIAL PRIMARY KEY,
     
@@ -39,5 +43,18 @@ CREATE TABLE Cards (
     
     -- TEXT: Used instead of VARCHAR because a flashcard's content might be very long.
     front_text TEXT NOT NULL,
-    back_text TEXT NOT NULL
+    back_text TEXT NOT NULL,
+
+    -- === PHASE 4 UPGRADES: The Spaced Repetition Math Columns ===
+    -- When is the user supposed to see this card next? (Defaults to right now)
+    next_review_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    -- How many days until we show it again? (Defaults to 0)
+    interval_days INT DEFAULT 0,
+    
+    -- How easy is this card? 2.5 is the standard starting baseline in the SM-2 algorithm.
+    ease_factor REAL DEFAULT 2.5
 );
+
+-- fixing the missing column repetitions 
+ALTER TABLE Cards ADD COLUMN repetitions INT DEFAULT 0;
