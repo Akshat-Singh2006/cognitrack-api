@@ -23,4 +23,4 @@ def calculate_sm2(score: int, n: int, current_interval: int, current_ease: float
         new_ease = 1.3
 
     # return the tuple for the next review date..and calculation when that date comes
-    return new_n, new_interval, new_ease 
+    return new_n, new_interval, round(new_ease, 3) 

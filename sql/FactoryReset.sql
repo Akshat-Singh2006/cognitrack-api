@@ -2,6 +2,7 @@
 DROP TABLE IF EXISTS Cards CASCADE;
 DROP TABLE IF EXISTS Decks CASCADE;
 DROP TABLE IF EXISTS Users CASCADE;
+DROP TABLE IF EXISTS study_logs CASCADE;
 
 -- 2. REBUILD USERS
 CREATE TABLE Users (
@@ -27,3 +28,14 @@ CREATE TABLE Cards (
     ease_factor REAL DEFAULT 2.5,
     repetitions INT DEFAULT 0
 );
+
+-- 5. REBUILD STUDY LOGS (The Audit Trail for Phase 5)
+CREATE TABLE study_logs (
+    id SERIAL PRIMARY KEY,
+    card_id INT REFERENCES Cards(id) ON DELETE CASCADE,
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    score INT CHECK (score >= 1 AND score <= 5),
+    reviewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_cards_next_review ON Cards(next_review_date);

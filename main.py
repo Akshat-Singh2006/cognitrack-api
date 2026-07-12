@@ -186,7 +186,7 @@ def submit_review(review: CardReview):
         SET repetitions = %s,
             interval_days = %s,
             ease_factor = %s,
-            next_review_date = CURRENT_TIMESTAMP + interval '1 day' * %s
+            next_review_date = CURRENT_TIMESTAMP + make_interval(days => %s)
         WHERE id = %s
         RETURNING id, next_review_date;
     """, (new_n, new_interval, new_ease, new_interval, review.card_id)) 
@@ -199,3 +199,39 @@ def submit_review(review: CardReview):
     conn.close()
     
     return {"message": "Card reviewed!", "updates": updated_card}
+
+# --- The GET Endpoint (Analytics Dashboard - Phase 5) ---
+@app.get("/analytics/{user_id}")
+def get_user_analytics(user_id: int):
+    conn = psycopg2.connect(**DB_CONFIG)
+    cursor = conn.cursor(cursor_factory=RealDictCursor)
+    
+    # Get Total Cards Reviewed Today
+    cursor.execute("""
+        SELECT COUNT(id) AS total_today 
+        FROM study_logs 
+        WHERE user_id = %s AND reviewed_at::date = CURRENT_DATE;
+    """, (user_id,))
+    total_today = cursor.fetchone()["total_today"]
+    
+    # Get Overall Retention Rate (Average Score)
+    cursor.execute("""
+        SELECT AVG(score) AS average_score 
+        FROM study_logs 
+        WHERE user_id = %s;
+    """, (user_id,))
+    
+    avg_result = cursor.fetchone()["average_score"]
+    
+    # If a user hasn't reviewed anything yet, avg_result will be None. 
+    # We round it to 2 decimal places if it exists, otherwise default to 0.
+    retention_rate = round(avg_result, 2) if avg_result else 0.0
+
+    cursor.close()
+    conn.close()
+    
+    return {
+        "user_id": user_id,
+        "cards_reviewed_today": total_today,
+        "retention_rate": retention_rate
+    }

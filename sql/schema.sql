@@ -58,3 +58,4 @@ CREATE TABLE Cards (
 
 -- fixing the missing column repetitions 
 ALTER TABLE Cards ADD COLUMN repetitions INT DEFAULT 0;
+CREATE INDEX idx_cards_next_review ON Cards(next_review_date);
